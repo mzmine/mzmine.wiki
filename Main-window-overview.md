@@ -2,7 +2,7 @@
 
 The MZmine 3 man window is made up of mainly four important building blocks.
 
-![](images/main-window-overview/MZmine main window overview.png)
+![](MZmine main window overview.png)
 
 [1]: The (raw) ms data and feature list tabs. Here you can find your imported data files and processed feature lists. _Hint: you can also import files by dragging & dropping them to the ms data tab._
 
