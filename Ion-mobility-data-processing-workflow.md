@@ -226,7 +226,7 @@ resolving.
 ### Smoothing in retention time dimension (optional)
 
 The necessity of smoothing in RT dimension is determined by the noisiness of chromatographic peaks.
-These can be influences by the overall spray stability, instrument accumulation times, transfer
+These can be influenced by the overall spray stability, instrument accumulation times, transfer
 efficiency and many more.
 
 The number of data points to be smoothed in rt dimension can be set at [1]. Note that the correct
@@ -351,6 +351,19 @@ depending on what you want to detect.
 Some recognised features might have rather noisy signals (in rt and mobility dimension) after the
 mobility resolving step. If smoother shapes are required, the smoothing can be reapplied afterwards.
 In that case, smoothing can be applied to both dimensions at once.
+
+## LC-MS workflow
+
+LC-IMS-MS data can also be processed via the regular LC-MS modules. If necessary, detected features
+can be expanded into the mobility dimension.
+
+For this workflow, generation of summed frame spectra via
+the [Mobility scan merging](#mobility-scan-merging) module is a mandatory step, if the data was
+imported from an .mzML file (automatically generated via native Bruker import).
+
+## ADAP chromatogram builder
+
+
 
 # Graphical comparison of LC-MS and LC-IMS-MS data
 
