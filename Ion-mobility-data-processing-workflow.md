@@ -38,9 +38,9 @@ spectra are acquired.
 
 During one IMS accumulation and separation, multiple mass spectra are acquired to resolve the
 mobility dimension. All mass spectra acquired during one mobility separation are termed "_mobility
-scans_" in MZmine. The agglomerate of all mobility scans for one IMS accumulation are called "_
-frame_". All _mobility scans_ of a single _frame_ can be summed, to represent a single mass spectrum
-as in classic LC-MS.
+scans_" in MZmine. The agglomerate of all mobility scans for one IMS accumulation are called
+"_frame_". All _mobility scans_ of a single _frame_ can be summed, to represent a single mass
+spectrum as in classic LC-MS.
 
 ## Mobilograms
 
@@ -289,6 +289,21 @@ instruments report higher intensities that TOF instruments. However, the noise l
 for Orbitrap than for TOF instruments. For TOF instruments 1E3 or even 5E2 can be appropriate,
 whilst Orbitraps can require 1E5 or 5E4.
 
+#### Min ration of peak top/edge
+
+Describes the minimum ratio of the highest point of a peak to the lowest point of a peak. This
+mostly affects detection of low intensity and not-baseline-resolved signals and should be optimised
+using such a signal as an example.
+
+#### Peak duration range
+
+Describes valid peak lengths. Can be used to filter out very short or long noise signals.
+
+#### Minimum number of data points
+
+Can be used in addition to **Peak duration range** to filter out noise. Should be set no lower than
+5 in most cases.
+
 ### Smoothing  in mobility dimension (optional)
 
 After resolving a feature in RT dimension, the mobilograms will be recalculated from the from the
@@ -304,7 +319,15 @@ and 15 should be appropriate.
 ### Resolving in mobility dimension
 
 In general, the same principles apply as in the retention time resolving step. However, a few
-differences shall be noted.
+differences shall be noted. In the screenshot you can also see, that the resolved mobilograms are
+recalculated from the raw data and previously apply smoothing steps are therefore lost and must be
+reapplied if necessary.
+
+![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/mobilityresolving.png)
+
+#### Dimension
+
+Mobility has to be selected as a dimension to resolve mobilograms [1].
 
 #### Chromatographic threshold
 
@@ -312,8 +335,18 @@ Since there are less scans in mobility dimension (e.g., 400 - >1000 per frame, d
 instrument type and setting) than in rt dimension (e.g. 5000 for LC-MS depending on acquisition
 rate), the threshold should be lowered to 80 or less.
 
+#### Search minimum range
 
+This value determines the search range in mobility dimension. Therefore, this value has to be set
+lower when resolving a TIMS (Bruker data) mobilogram, because the absolute numerical values are
+smaller (e.g., 0.01). When resolving mobilograms from Waters or Agilent data (mobility as drift time
+in ms), the values are higher and must therefore be increased.
 
-![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/mobilityresolving.png)
+Other parameters such as minimum intensities or minimum number of data points should be adjusted
+depending on what you want to detect.
 
 ### Smoothing in rt and mobility dimension (optional)
+
+Some recognised features might have rather noisy signals (in rt and mobility dimension) after the
+mobility resolving step. If smoother shapes are required, the smoothing can be reapplied afterwards.
+In that case, smoothing can be applied to both dimensions at once.
