@@ -44,8 +44,8 @@ as in classic LC-MS.
 
 ## Mobilograms
 
-A "_mobilogram_" represents the intensity of an m/z or m/z range along the mobility axis. A _
-mobilogram_ may be build from multiple frames and summed or built from a single frame.
+A "_mobilogram_" represents the intensity of an m/z or m/z range along the mobility axis. A
+_mobilogram_ may be build from multiple frames and summed or built from a single frame.
 
 ![mobilogram](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/mobilogram.png)
 
@@ -147,23 +147,172 @@ workflow is chosen.
 
 ## LC-IMS-MS workflow
 
+The LC-IMS-MS workflow will directly build [ion mobility traces](#Ion-mobility-traces) from the raw
+data in the mobility scans. This workflow does not necessarily require summed frame spectra.
+However, if extracted ion chromatograms shall be visualized via
+the [Chromatogram visualizer](Raw-data-visualisation.md#Chromatogram-plot), the frame intensities
+are used. In case these are not present, the chromatograms will be blank. Note that feature
+intensities from the LC-IMS-MS workflow might not exactly match the frame chromatograms due to
+summing being executed prior to thresholding (for native Bruker data). Furthermore, multiple isomers
+might hide behind a single chromatographic peak.
+
 ### Ion mobility trace builder
 
-![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/featuretable.png)
+The **Ion mobility trace builder** will build [ion mobility traces](#Ion-mobility-traces) from the
+raw data. Alternatively, the **Recursive IMS builder** can be used, which requires less ram but
+takes longer.
+
+The **Ion mobility trace builder** is found under **Feature detection → LC-IMS-MS → Ion mobility
+trace builder**.
+
+![imstracebuilder-dialog](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/imstracebuilderdialog.png)
+
+#### Scan selection
+
+The scan selection parameter specifies the scans that shall be processed for feature detection.
+Usually, setting the ms level to 1 is sufficient. If a calibration segment is present, it can be cut
+out via the retention time filter in the scan selection.
+
+#### m/z tolerance
+
+The **m/z tolerance** specifies the scan-to-scan tolerance for ion mobility traces. This tolerance
+window may need to be set higher that for classic LC-MS feature detection (e.g. to 0.005 m/z and
+15-20 ppm instead of 10 ppm) due to lower intensities therefore less accuracy in individual mobility
+scans compared to LC-MS scans. Note that the overall accuracy is achieved via LC-IMS-MS is the same
+due to the higher number of scans.
+
+#### Minimum consecutive retention time data points
+
+This parameter specifies the number of consecutive detections of the same m/z value in a
+chromatographic peak (rt dimension only). This means that a single m/z has to be detected in, e.g, 5
+frames with an intensity higher than zero. This parameter helps to filter noise. Consecutive
+detections in the mobility dimension do not affect this parameter. Usually no less than 5 should be
+set here if the MS1 acquisition rate is sufficient.
+
+#### Minimum total signals
+
+Specifies the total number of peaks in the mobility dimension in all mobility scans. Every "dot" in
+an ion mobility trace represents a single datapoint. (
+see [ion mobility traces](#Ion mobility traces))
+
+#### Advanced parameters
+
+For most applications, these parameters do not need to set/altered. For high mobility resolved data
+the mobilograms might become noisy due to less ions reaching the detector at the same time. By
+default, the number of binned scans is set to cover about 0.0008 Vs/cm^2 per bin. The effect of
+binning can be
+seen [here](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/binnedmobilogram.png)
+. If you are unsure about the nature of your data, you can perform trace building with the standard
+parameters and apply/preview the binning afterwards via the **Feature detection → Mobilogram
+binning** module.
+
+#### Processing result
+
+After performing ion mobiltiy trace detection, a feature list is created in the feature list tab
+(see [feature lists tab](Main-window-overview.md#ms-data-files-and-feature-lists-tab)). In the
+feature table, multiple columns are created. The displayed columns can be set via the button on the
+right of the feature table ([1]).
+
+![featuretable](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/featuretable.png)
+
+The **shapes** displays an EIC of the ion mobility trace (intensities summed in rt dimension). The
+**mobilograms** column shows a mobilogram for the ion mobility trace (intensities summed in mobility
+dimension). The shapes and projections can be smoothed and resolved. However, the ion mobility trace
+is always represented by the raw data and remains unaltered. After resolving, the shapes and
+mobilograms have to be recalculated from the raw data, which is why the smoothing is lost after
+resolving.
 
 ### Smoothing in retention time dimension (optional)
+
+The necessity of smoothing in RT dimension is determined by the noisiness of chromatographic peaks.
+These can be influences by the overall spray stability, instrument accumulation times, transfer
+efficiency and many more.
+
+The number of data points to be smoothed in rt dimension can be set at [1]. Note that the correct
+preview dimension is selected at [2].
+
+For large batch modes, the **Remove original feature list** parameter should be selected. While
+parameters are being optimised, this is not recommended, because removing a feature list cannot be
+undone.
 
 ![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/smoothingdialog.png)
 
 ### Resolving in retention time dimension
 
+Here, the **Feature detection → Resolving → Local minimum resolver** is used. However, the **ADAP
+resolver** also produces great results, but takes longer to process.
+
+Resolving traces/chromatograms into individual features, is one of the most crucial steps of data
+processing. Well optimised parameters [1] can lead to recognition of all good features in a "good"
+EICs [2] and to few noise recognised as feature in EIC that also contains chromatographic noise
+[3].  
+On the other hand, poorly optimised parameters [4] can still lead to recognition of all features in
+a good EIC [5], but recognise a lot of noise as feature in a noisy EIC [6].  
+Therefore, we recommend optimising the parameters on good EICs and checking the results of these
+parameters with a noisy EIC. Most of the time, a noisy EIC can be found by sorting the feature table
+by decreasing area.
+
 ![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/chromatogramresolving.png)
 
+#### MS/MS scan paring
+
+Selecting this parameter will pair DDA MS/MS spectra to the resolved features. This is optional at
+this stage, because it will be executed again during resolving in the mobility dimension.
+
+#### Dimension
+
+The dimension to be resolved can be selected here. Select _Retention time_ for now.
+
+#### Chromatographic threshold
+
+This parameter is crucial for removing noise from chromatograms. If this parameter is set to, e.g.,
+50, the lowest 50 % of intensities will be removed. Since the _all_ retention time in the data file
+are used for this determination, this value should be rather high (e.g., 95 %) to begin with and
+only lowered if necessary.
+
+#### Search minimum rt range (min)
+
+Determines the step size that will be scanned for individual peaks. Setting this value too low, can
+cause peak edges to be cut off, setting it too high might lead to incomplete separation of narrowly
+eluting compounds.
+
+#### Minimum relative height
+
+Determines the minimum relative intensity of a individual feature in relation to the highest
+intensity in the chromatogram. May lead to discrimination of low intensity features.
+
+#### Minimum absolute height
+
+Determines the minimum absolute intensity of a feature to be recognised by the algorithm. This
+parameter depends on what you want to detect, the instrument and detector type. Usually, Orbitrap
+instruments report higher intensities that TOF instruments. However, the noise level is also higher
+for Orbitrap than for TOF instruments. For TOF instruments 1E3 or even 5E2 can be appropriate,
+whilst Orbitraps can require 1E5 or 5E4.
+
 ### Smoothing  in mobility dimension (optional)
+
+After resolving a feature in RT dimension, the mobilograms will be recalculated from the from the
+raw data (the resolved ion mobility trace). Therefore, a smoothing step is necessary if the data
+requires it. The smoothing dialog is opened via **Feature detection → Smoothing**
+
+Select to smooth the mobility dimension [1] and select it as preview dimension [2]. The filter with
+depends on the number of spectra acquired in the observed mobility range. Usually, a value between 5
+and 15 should be appropriate.
 
 ![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/mobilitysmoothing.png)
 
 ### Resolving in mobility dimension
+
+In general, the same principles apply as in the retention time resolving step. However, a few
+differences shall be noted.
+
+#### Chromatographic threshold
+
+Since there are less scans in mobility dimension (e.g., 400 - >1000 per frame, depending on the
+instrument type and setting) than in rt dimension (e.g. 5000 for LC-MS depending on acquisition
+rate), the threshold should be lowered to 80 or less.
+
+
 
 ![](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/mobilityresolving.png)
 
