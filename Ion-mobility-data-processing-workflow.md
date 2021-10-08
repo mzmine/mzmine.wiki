@@ -32,7 +32,8 @@ liquid chromatography (LC) (few seconds per chromatographic peak) and mass spect
 TOF instruments (several micro seconds). Therefore, the mobility dimension can be resolved by
 acquiring multiple spectra during a mobility separation (e.g. 1000 spectra per 100 ms). This leads
 to multiple mass spectra acquired at one IMS accumulation. Thus, at one retention time, multiple
-spectra are acquired.
+spectra are acquired. A detailed comparison of LC-MS and LC-IMS-MS raw data can be
+found [here](#graphical-comparison-of-lc-ms-and-lc-ims-ms-data).
 
 ## Frames and Mobility Scans
 
@@ -350,3 +351,20 @@ depending on what you want to detect.
 Some recognised features might have rather noisy signals (in rt and mobility dimension) after the
 mobility resolving step. If smoother shapes are required, the smoothing can be reapplied afterwards.
 In that case, smoothing can be applied to both dimensions at once.
+
+# Graphical comparison of LC-MS and LC-IMS-MS data
+
+Classic LC-MS data consists of three dimensions: m/z, intensity, and retention time. At every
+retention time, a whole mass spectrum is acquired (yellow). Putting all scans together creates a
+three-dimensional plane. By slicing the three-dimensional data at a single m/z (+- a tolerance),
+EICs can be created (green).
+
+![lcimsmsdata](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/lcmsdataformat.png)
+
+On the other hand, ion mobility resolved data consists of a three-dimensional data plane at each
+retention time. The three dimensions being m/z, intentsity, and mobility (as drift time (ms) or
+inverse reduced mobility 1/k0 [Vs/(cm^2)]). The 3D projection of regular LC-MS data can be created
+by summing all mobility scans of a frame to create a frame spectrum.
+(see [Mobility scan merging](#mobility-scan-merging))
+![lcimsmsdata](https://raw.githubusercontent.com/mzmine/mzmine_documentation/master/images/imsworkflow/lcimsmsdataformat.png)
+
